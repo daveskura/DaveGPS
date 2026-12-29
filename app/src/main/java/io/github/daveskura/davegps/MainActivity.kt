@@ -111,6 +111,9 @@ class MainActivity : ComponentActivity() {
         }
         setContent { MaterialTheme { Handheld(device) } }
         if (savedInstanceState == null && !Gps.hasPermission) requestLocation()
+        // Reopening from the recent apps list repeats the old intent, which has been dealt with.
+        val reopened = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !reopened) openLink(intent)
         // Once a second: moves the clock on and notices when the signal has gone.
         lifecycleScope.launch {
             while (true) {
@@ -118,6 +121,15 @@ class MainActivity : ComponentActivity() {
                 Gps.changed()
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openLink(intent)
+    }
+
+    private fun openLink(intent: Intent) {
+        if (intent.action == Intent.ACTION_VIEW) intent.dataString?.let(device::linkOpened)
     }
 
     override fun onStart() {

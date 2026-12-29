@@ -12,7 +12,7 @@ enum class Key { UP, DOWN, PAGE, ENTER, MARK, LIGHT }
 
 class MenuItem(val label: String, val value: String = "", val action: () -> Unit = {})
 
-class Popup(val title: String, val items: List<MenuItem>) {
+class Popup(val title: String, val items: List<MenuItem>, val lines: List<String> = emptyList()) {
     var selected = 0
 }
 
@@ -132,6 +132,31 @@ class Device(
             "SAVED ${place.name}",
             listOf(MenuItem("GO THERE") { goTo(place) }, MenuItem("NOT NOW"))
         )
+        Gps.changed()
+    }
+
+    /** Another app sent a geo: link. Nothing is saved or changed until the user chooses. */
+    fun linkOpened(link: String) {
+        renaming = null // an open dialog would hide the popup
+        enteringPosition = false
+        val found = parseGeoLink(link)
+        popup = if (found == null) {
+            Popup("CANNOT USE LINK", listOf(MenuItem("OK")), listOf("IT HAS NO", "COORDINATES"))
+        } else {
+            val name = Gps.cleanName(found.name)
+            Popup(
+                name.ifEmpty { "PLACE FROM LINK" },
+                listOf(
+                    MenuItem("GO THERE") { goTo(found.copy(name = name.ifEmpty { "LINK" })) },
+                    MenuItem("SAVE") { positionEntered(name, found.lat, found.lon) },
+                    MenuItem("CANCEL"),
+                ),
+                listOf(
+                    formatCoord(found.lat, true, Gps.coordFormat),
+                    formatCoord(found.lon, false, Gps.coordFormat),
+                ),
+            )
+        }
         Gps.changed()
     }
 

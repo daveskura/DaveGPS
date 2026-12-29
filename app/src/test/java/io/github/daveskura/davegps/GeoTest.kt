@@ -124,6 +124,29 @@ class GeoTest {
     }
 
     @Test
+    fun readsGeoLinks() {
+        val plain = Place("", 45.4215, -75.6972)
+        for (link in listOf(
+            "geo:45.4215,-75.6972", "GEO:45.4215,-75.6972", "geo:45.4215,-75.6972,80",
+            "geo:45.4215,-75.6972;crs=wgs84;u=35", "geo:45.4215,-75.6972?z=11", "geo:45.4215%2C-75.6972",
+            "geo:0,0?q=45.4215,-75.6972", "geo:0,0?z=9&q=45.4215%2C+-75.6972",
+            "geo:45.4215,-75.6972?q=1+Main+St", "geo:1,2?q=45.4215,-75.6972",
+        )) assertEquals(link, plain, parseGeoLink(link))
+        val cabin = plain.copy(name = "The Cabin (old)")
+        assertEquals(cabin, parseGeoLink("geo:0,0?q=45.4215,-75.6972(The+Cabin%20(old))"))
+        assertEquals(cabin, parseGeoLink("geo:0,0?q=45.4215%2C-75.6972%28The%20Cabin%20%28old%29%29"))
+        assertEquals("50%", parseGeoLink("geo:1,2?q=1,2(50%)")?.name)
+    }
+
+    @Test
+    fun refusesGeoLinksWithoutCoordinates() {
+        for (link in listOf(
+            "", "geo:", "geo:0,0", "geo:0,0?q=123+Main+St", "geo:0,0?q=", "geo:0,0?q=)(", "geo:91,0", "geo:45",
+            "geo:1,2;crs=moon", "https://example.com/?q=1,2",
+        )) assertNull(link, parseGeoLink(link))
+    }
+
+    @Test
     fun refusesUnclearPositions() {
         for (text in listOf(
             "", "45.4215", "45.4215,", "hello", "91, 0", "0, 181", "45 60.0, 75 10", "N 45 N 75", "45 N 75",

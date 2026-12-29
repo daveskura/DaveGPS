@@ -36,6 +36,9 @@ The first position can take several minutes. Stand outside with a clear view of 
 **To go to coordinates:** on the Places page choose ENTER POSITION and type or paste them, for
 example `45.4215, -75.6972` or `N 45 25.290 W 75 41.832`.
 
+**To open a location link:** tap a `geo:` link in another app and choose DaveGPS, then GO THERE
+or SAVE. Links with only a street address will not work, because looking one up needs the internet.
+
 ## Good to know
 
 - **Do not rely on this as your only navigation.** Carry a map and compass where it matters.

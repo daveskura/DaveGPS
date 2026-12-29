@@ -1,5 +1,6 @@
 package io.github.daveskura.davegps
 
+import java.net.URLDecoder
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.asin
@@ -196,6 +197,35 @@ fun parsePosition(input: String): Pair<Double, Double>? {
     if (letters.isNotEmpty() && (letters[1] in "NS") == latFirst) return null
     val (lat, lon) = if (latFirst) signed else signed.reversed()
     return if (abs(lat) <= 90 && abs(lon) <= 180) Pair(lat, lon) else null
+}
+
+/**
+ * Reads a geo: link such as "geo:45.4215,-75.6972" or "geo:0,0?q=45.4215,-75.6972(Cabin)".
+ * The name is empty if the link has none. Null if the link gives no coordinates, only an address
+ * perhaps, which cannot be looked up without the internet.
+ */
+fun parseGeoLink(link: String): Place? {
+    if (!link.startsWith("geo:", ignoreCase = true)) return null
+    val path = link.drop(4).substringBefore('?').split(';')
+    // Coordinates on anything but the usual WGS 84 (another planet, even) would be misread.
+    if (path.drop(1).any { it.startsWith("crs=", true) && !it.equals("crs=wgs84", true) }) return null
+    val query = link.substringAfter('?', "").split('&')
+        .firstOrNull { it.startsWith("q=") }?.drop(2)?.let(::decodeUrl).orEmpty().trim()
+    val hasName = query.endsWith(')') && '(' in query
+    val name = if (hasName) query.substringAfter('(').dropLast(1).trim() else ""
+    val asked = parsePosition(if (hasName) query.substringBefore('(') else query)
+    // The path may have an altitude as a third number. By convention 0,0 there means "see the query".
+    val centre = decodeUrl(path[0]).split(',').takeIf { it.size in 2..3 }
+        ?.let { parsePosition(it[0] + "," + it[1]) }
+        ?.takeIf { it.first != 0.0 || it.second != 0.0 }
+    val (lat, lon) = asked ?: centre ?: return null
+    return Place(name, lat, lon)
+}
+
+private fun decodeUrl(s: String): String = try {
+    URLDecoder.decode(s, "UTF-8")
+} catch (_: IllegalArgumentException) {
+    s // a stray % sign
 }
 
 /** Degrees, optionally followed by minutes and seconds; only the last may have decimals. */

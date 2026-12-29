@@ -257,14 +257,16 @@ private fun list(lcd: Lcd, items: List<MenuItem>, selected: Int, top: Int, rowHe
 }
 
 private fun popup(lcd: Lcd, p: Popup) {
-    val h = 20 + p.items.size * 13
+    val top = 19 + if (p.lines.isEmpty()) 0 else p.lines.size * 10 + 4
+    val h = top + 1 + p.items.size * 13
     val y = (Lcd.H - h) / 2
     lcd.fill(4, y, Lcd.W - 8, h, 0)
     lcd.box(4, y, Lcd.W - 8, h)
     lcd.box(5, y + 1, Lcd.W - 10, h - 2)
     lcd.textCentered(y + 5, p.title)
+    p.lines.forEachIndexed { i, s -> lcd.textCentered(y + 18 + i * 10, s) }
     p.items.forEachIndexed { i, item ->
-        val iy = y + 19 + i * 13
+        val iy = y + top + i * 13
         val on = i == p.selected
         if (on) lcd.fill(9, iy - 2, Lcd.W - 18, 11)
         lcd.textCentered(iy, item.label, c = if (on) 0 else 3)
