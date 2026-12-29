@@ -1,0 +1,53 @@
+# DaveGPS
+
+An old-fashioned handheld GPS for your Android phone: grey-green pixel LCD, chunky rubber
+buttons, and no internet needed. The phone's own GPS receiver listens to the satellites directly.
+
+The app does not ask for Android's internet permission, so it cannot go online. Your places
+and trails stay on your phone.
+
+<p>
+  <img src="docs/satellite.png" width="24%" alt="Satellite page with sky view and coordinates">
+  <img src="docs/map.png" width="24%" alt="Map page showing a recorded trail">
+  <img src="docs/compass.png" width="24%" alt="Compass page pointing to a saved place">
+</p>
+
+## Install
+
+You need an Android phone with GPS, running Android 8 or newer.
+
+1. On the phone, download the APK from the [latest release](https://github.com/daveskura/DaveGPS/releases/latest).
+2. Open it, and allow installs from your browser if Android asks. It may warn that the
+   developer is unknown, which is normal for apps from outside the Play Store.
+3. When the app asks for location, choose **Precise** and **While using the app**.
+
+The first position can take several minutes. Stand outside with a clear view of the sky.
+
+## Buttons
+
+| Button | What it does |
+|---|---|
+| PAGE | Next page: Satellite, Map, Compass, Trip, Places, Setup |
+| ▲ ▼ | Move through lists; zoom on the Map page |
+| ENTER | Choose; on the Map page, start or stop recording a trail |
+| MARK | Save where you are standing |
+| LIGHT | Green backlight |
+
+**To go to coordinates:** on the Places page choose ENTER POSITION and type or paste them, for
+example `45.4215, -75.6972` or `N 45 25.290 W 75 41.832`.
+
+## Good to know
+
+- **Do not rely on this as your only navigation.** Carry a map and compass where it matters.
+- The compass arrow points in a straight line. It knows nothing about roads, water or cliffs.
+- There is no street map.
+- Recording a trail keeps the GPS running with the screen off, which uses battery.
+- Nothing is backed up. Uninstalling the app erases your places and trails.
+
+## Build it yourself
+
+Open the project in Android Studio and press Run, or use `./gradlew assembleDebug`.
+
+## Licence
+
+[MIT](LICENSE)
