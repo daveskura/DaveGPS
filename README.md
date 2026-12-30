@@ -51,6 +51,22 @@ or SAVE. Links with only a street address will not work, because looking one up 
 
 Open the project in Android Studio and press Run, or use `./gradlew assembleDebug`.
 
+## Check that an APK is genuine
+
+Every official release is signed with the same key. You can check that a copy is genuine by comparing its
+certificate fingerprint with this one:
+
+- Package name: `io.github.daveskura.davegps`
+- Certificate SHA-256:
+
+```
+1E:8C:7E:EB:C3:11:E7:5F:A1:B6:FC:02:10:BB:39:4C:C1:CD:C4:3D:1A:D3:10:C6:CA:69:14:D9:ED:34:14:29
+```
+
+To see the fingerprint of an APK, run `apksigner verify --print-certs DaveGPS.apk` (`apksigner` comes with the
+Android SDK build tools). It prints the same value in lowercase without the colons. This is not the file
+checksum that GitHub shows beside a download.
+
 ## Licence
 
 [MIT](LICENSE)
